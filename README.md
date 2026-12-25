@@ -29,6 +29,7 @@ YOLOv8 donne les meilleurs résultats (**mAP@0,5 = 0,685**). Il a été déploy�
 | YOLOv8 sur un jeu annoté à la main | YOLOv8n, 60 images d'entraînement, 15 de validation, 250 époques, lot de 8 | `02_…`, section 3 |
 | EfficientNetB0 à deux têtes | Base EfficientNetB0 (ImageNet) + tête de classification + tête de régression des boîtes, 7 000 237 paramètres ; 2 489 images d'entraînement, 160 de validation | `02_…`, section 4 |
 | U-Net | Encodeur-décodeur 512 × 512, régularisation L2, perte d'entropie croisée + Jaccard, 7 771 970 paramètres ; post-traitement par fermeture morphologique | `02_…`, section 5 |
+| Essais non retenus (phase finale) | YOLOv5 pré-entraîné sans réentraînement (mAP@0,5 ≈ 0,01), DETR sans puis avec réentraînement (aucune détection correcte), MobileNetV2 à deux têtes, propositions de régions avec bases ResNet50 et MobileNetV2 | `03_phase_finale_approches_essayees` |
 
 ## Résultats
 
@@ -99,7 +100,8 @@ python demo/app.py
 ```
 notebooks/
 ├── 01_preliminaire_vgg16_svm_yolov5.ipynb               Phase 1 : propositions de régions + VGG16 + SVM, essai YOLOv5
-└── 02_detection_pietons_efficientnet_unet_yolov8.ipynb  Phase 2 : YOLOv5/YOLOv8, EfficientNetB0, U-Net
+├── 02_detection_pietons_efficientnet_unet_yolov8.ipynb  Phase 2 : YOLOv5/YOLOv8, EfficientNetB0, U-Net
+└── 03_phase_finale_approches_essayees.ipynb           Phase finale : essais non retenus (YOLOv5 pré-entraîné, DETR, MobileNetV2, propositions de régions)
 app/
 ├── streamlit_app.py
 ├── gradio_app.py
@@ -158,7 +160,7 @@ Course project for **PIF6004** (Université du Québec à Trois-Rivières, Summe
 - **Approaches:**
   1. EfficientNetB0 with classification and bounding-box regression heads (Cityscapes);
   2. U-Net segmentation (Cityscapes);
-  3. **YOLOv8n** trained on a 75-image dataset I annotated with CVAT. YOLOv5/YOLOv8 training on converted Cityscapes polygons failed.
+  3. **YOLOv8n** trained on a 75-image dataset I annotated with CVAT. YOLOv5/YOLOv8 training on converted Cityscapes polygons failed. Other approaches tried and dropped (pretrained YOLOv5 without fine-tuning, DETR with and without fine-tuning, a two-head MobileNetV2, region proposals) are kept in `notebooks/03_phase_finale_approches_essayees.ipynb`.
 - **Results:** YOLOv8 performs best (precision 0.831, recall 0.536, **mAP@0.5 0.685**; pedestrians 0.592, cyclists 0.778). EfficientNetB0 and U-Net results are weak (U-Net pixel F1 0.052).
 - **Version 2 (2026):** YOLOv8n fine-tuned from COCO-pretrained weights on the same images, with disjoint training, selection and held-out test sets. On the test set, mAP@0.5 rises from 0.550 (v1) to **0.863** (bootstrap 95% CI of the difference: [+0.14, +0.48]). See `v2/`.
 - **Deployment:** the YOLOv8 weights (`models/best.pt`, 6 MB) are served through **Streamlit**, **Gradio** and **Flask** apps that return the annotated image. **Live demo: [mireille-kafando.github.io/demo-pietons](https://mireille-kafando.github.io/demo-pietons/)**: the v2 weights (or v1, for comparison), exported to ONNX, run in the browser with ONNX Runtime Web (added in 2026). Since 2026, the three apps load the v2 weights and the Streamlit and Gradio apps convert images to BGR before inference.
